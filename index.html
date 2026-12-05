@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASESMEN SUMATIF AKHIR SEMESTER KELAS 8 SMPN 3 GUNUNG JATI</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#f1f3f6;}
+.header{
+background:#1a237e;color:white;padding:15px;
+display:flex;justify-content:space-between;
+}
+.container{display:flex;height:calc(100vh - 60px);}
+.sidebar{
+width:230px;background:white;padding:10px;
+overflow-y:auto;border-right:1px solid #ccc;
+}
+.sidebar button{
+width:45px;height:45px;margin:5px;
+border:none;background:#e0e0e0;cursor:pointer;font-weight:bold;
+}
+.sidebar button.answered{
+background:#1a237e;color:white;
+}
+.content{flex:1;padding:30px;}
+.option{margin:8px 0;}
+.hidden{display:none;}
+.timer{font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<div id="welcome" style="text-align:center;padding:60px;">
+<h1>ASESMEN SUMATIF AKHIR SEMESTER</h1>
+<h2>ASAS SENI BUDAYA DAN PRAKARYA</h2>
+<h3>SMPN 3 GUNUNGJATI</h3>
+<input type="text" id="nama" placeholder="Masukkan Nama" style="padding:10px;width:250px;">
+<br><br>
+<input type="text" id="kelas" placeholder="Masukkan Kelas (Contoh: X-A)" style="padding:10px;width:250px;">
+<br><br>
+<input type="text" id="nomertes" placeholder="Masukkan Nomer Tes" style="padding:10px;width:250px;">
+<br><br>
+<button onclick="mulaiUjian()">Mulai Ujian</button>
+</div>
+
+<div id="exam" class="hidden">
+<div class="header">
+<div>ASAS KELAS 8</div>
+<div class="timer">Sisa Waktu: <span id="time">90:00</span></div>
+</div>
+
+<div class="container">
+<div class="sidebar" id="nomorSoal"></div>
+<div class="content">
+<h3 id="soalText"></h3>
+<div id="opsi"></div>
+<br>
+<button onclick="prev()">Sebelumnya</button>
+<button onclick="next()">Selanjutnya</button>
+<button onclick="selesai()">Selesai</button>
+</div>
+</div>
+</div>
+
+<div id="hasil" class="hidden" style="text-align:center;padding:60px;">
+<h2>UJIAN SELESAI</h2>
+<h3 id="nilai"></h3>
+<br>
+<button onclick="keluar()">KELUAR UJIAN</button>
+</div>
+
+<script>
+
+// ================== 60 SOAL ==================
+const soal = [
+  // ================= MATERI 1: LIMBAH LUNAK ORGANIK & ANORGANIK (1-20) =================
+  {
+    q: "Di kebun sekolah banyak daun pisang kering dan pelepah pisang yang berserakan setelah dipangkas. Limbah ini termasuk limbah lunak organik karena memiliki sifat...",
+    o: [
+      "Keras seperti batu dan sulit dipotong",
+      "Empuk, mudah dibentuk, dan cepat membusuk di tanah",
+      "Berasal dari pabrik kimia dan tahan ratusan tahun",
+      "Terbuat dari logam berat yang berkarat"
+    ],
+    a: 1
+  },
+  {
+    q: "Ibu guru meminta siswa membawa contoh limbah lunak anorganik untuk dibuat kerajinan tas. Rani membawa kulit jagung kering, sedangkan Sinta membawa bungkus kopi instan plastik. Siswa yang membawa bahan yang tepat adalah...",
+    o: [
+      "Rani, karena kulit jagung adalah bahan buatan pabrik",
+      "Sinta, karena bungkus kopi plastik bersifat lentur dan sulit terurai tanah",
+      "Keduanya salah karena keduanya membawa limbah keras",
+      "Keduanya benar karena sama-sama berasal dari tumbuhan"
+    ],
+    a: 1
+  },
+  {
+    q: "Sebuah desa penghasil jagung memiliki banyak tumpukan kulit jagung (klobot) setelah panen. Sebelum kulit jagung tersebut dianyam atau dibentuk menjadi bunga hias yang awet dan tidak berjamur, langkah awal paling penting adalah...",
+    o: [
+      "Merendamnya dalam air selokan selama seminggu",
+      "Memilih kulit yang utuh, mencuci atau membersihkannya, lalu mengeringkannya di bawah sinar matahari",
+      "Langsung mengecat kulit jagung yang masih basah",
+      "Membakar semua kulit jagung hingga menjadi abu"
+    ],
+    a: 1
+  },
+  {
+    q: "Budi ingin membuat kerajinan dari limbah kertas koran bekas agar menjadi hiasan dinding yang kuat dan tidak mudah sobek saat terkena air. Teknik pengolahan yang paling tepat ia gunakan adalah...",
+    o: [
+      "Merendam koran di air lalu membuangnya",
+      "Menggulung kertas koran secara padat lalu melapisinya dengan lem dan pernis",
+      "Melipat koran menjadi pesawat lalu dibiarkan kehujanan",
+      "Menempelkan koran basah langsung ke dinding tanpa lem"
+    ],
+    a: 1
+  },
+  {
+    q: "Di rumah makan banyak terdapat sisa sedotan plastik dan kantong kresek warna-warni. Jika ingin diolah menjadi kerajinan bernilai guna sesuai prinsip 3R (Recycle), produk yang paling tepat dibuat adalah...",
+    o: [
+      "Makanan ringan siap saji",
+      "Bunga hias meja atau anyaman tempat tisu",
+      "Paku besi untuk membangun rumah",
+      "Pupuk kompos untuk tanaman padi"
+    ],
+    a: 1
+  },
+  {
+    q: "Mengapa limbah kain perca (potongan kain sisa penjahit) dikelompokkan ke dalam limbah lunak anorganik?",
+    o: [
+      "Karena kain perca berasal dari kulit buah-buahan",
+      "Karena teksturnya lembut/lentur dan umumnya terbuat dari serat sintetis buatan yang sulit terurai cepat",
+      "Karena kain perca sangat keras dan berat",
+      "Karena kain perca langsung larut jika terkena air"
+    ],
+    a: 1
+  },
+  {
+    q: "Lina membuat tempat pensil dari gulungan kulit pelepah pisang kering. Namun setelah disimpan sebulan di kamar yang lembap, permukaannya muncul bintik jamur putih. Solusi pencegahan agar kerajinan pelepah pisang awet adalah...",
+    o: [
+      "Menyiram kerajinan dengan air setiap pagi",
+      "Mengeringkan bahan hingga benar-benar kering sebelum dirangkai dan melapisinya dengan vernis",
+      "Menyimpan kerajinan di dalam kamar mandi",
+      "Membungkus kerajinan dengan daun basah"
+    ],
+    a: 1
+  },
+  {
+    q: "Di sekitar pantai banyak ditemukan rumput laut yang terdampar dan mengering, serta botol plastik minuman yang dibuang wisatawan. Jika diurutkan berdasarkan jenis limbah lunaknya, pengelompokan yang benar adalah...",
+    o: [
+      "Rumput laut = limbah lunak organik; kantong plastik = limbah lunak anorganik",
+      "Rumput laut = limbah keras; kantong plastik = limbah lunak organik",
+      "Keduanya adalah limbah cair berbahaya",
+      "Keduanya adalah limbah lunak organik"
+    ],
+    a: 0
+  },
+  {
+    q: "Dodi ingin membuat hiasan dinding dari limbah styrofoam (gabus sintetis) bekas kemasan barang elektronik. Sifat utama styrofoam yang memudahkan Dodi membentuknya menjadi miniatur adalah...",
+    o: [
+      "Sangat berat dan harus dipotong dengan gergaji mesin",
+      "Ringan, lunak, dan mudah dipotong menggunakan cutter atau kawat pemanas",
+      "Mudah membusuk dalam dua hari",
+      "Lentur seperti karet gelang"
+    ],
+    a: 1
+  },
+  {
+    q: "Sekolah mengadakan program pengurangan sampah plastik dengan cara mewajibkan siswa membawa botol minum sendiri dari rumah. Tindakan siswa tersebut menerapkan prinsip pengolahan limbah...",
+    o: [
+      "Recycle (mendaur ulang sampah)",
+      "Reduce (mengurangi timbulan sampah)",
+      "Replant (menanam kembali)",
+      "Burn (membakar sampah)"
+    ],
+    a: 1
+  },
+  {
+    q: "Edo membuat kerajinan kolase dari potongan kulit bawang merah dan kulit bawang putih kering. Agar hasil kolase terlihat rapi dan warnanya tetap alami saat dipajang, bahan perekat yang paling tepat digunakan Edo adalah...",
+    o: [
+      "Air garam dapur",
+      "Lem putih (lem kayu/PVAc) yang mengering bening",
+      "Minyak goreng bekas",
+      "Tepung terigu kering"
+    ],
+    a: 1
+  },
+  {
+    q: "Sari mengumpulkan banyak bungkus kemasan detergen dan mie instan yang bersih untuk dijahit menjadi tas belanja. Keuntungan utama menggunakan bahan kemasan tersebut adalah...",
+    o: [
+      "Tas mudah hancur jika terkena gerimis",
+      "Tas menjadi tahan air (waterproof), kuat, dan punya motif warna yang menarik",
+      "Tas hanya bisa dipakai satu kali lalu dibuang",
+      "Bahan kemasan sangat mahal harganya"
+    ],
+    a: 1
+  },
+  {
+    q: "Saat mengolah limbah kulit jagung agar memiliki warna-warna cerah seperti merah dan kuning untuk membuat kelopak bunga, langkah pewarnaan yang tepat dilakukan pengrajin adalah...",
+    o: [
+      "Mewarnai kulit jagung menggunakan pewarna tekstil atau pewarna makanan lalu dikeringkan kembali",
+      "Merendam kulit jagung di dalam air lumpur",
+      "Menggosok kulit jagung dengan arang hitam",
+      "Menjemur kulit jagung di dalam kulkas"
+    ],
+    a: 0
+  },
+  {
+    q: "Mengapa limbah lunak organik seperti sisa sayuran dan kulit buah tidak cocok dijadikan bahan kerajinan pajangan jangka panjang?",
+    o: [
+      "Karena harganya terlalu mahal",
+      "Karena mengandung kadar air tinggi sehingga cepat membusuk dan berbau tidak sedap",
+      "Karena terlalu keras untuk dipotong gunting",
+      "Karena warnanya terlalu mengilap"
+    ],
+    a: 1
+  },
+  {
+    q: "Pak Tono membuat bubur kertas dari limbah kardus dan kertas bekas, lalu mencetaknya menjadi topeng wajah dan celengan unik. Agar adonan bubur kertas tidak mudah hancur setelah kering, bahan campuran wajib yang harus ditambahkan adalah...",
+    o: [
+      "Gula pasir dan garam",
+      "Lem kayu (lem putih) atau lem kanji",
+      "Minyak tanah",
+      "Sabun cuci piring"
+    ],
+    a: 1
+  },
+  {
+    q: "Ibu mempunyai banyak kain perca batik di rumah. Daripada dibuang, Ibu menjahit potongan kain perca tersebut menjadi sarung bantal sofa dan keset kaki. Nilai manfaat yang dihasilkan Ibu adalah...",
+    o: [
+      "Menambah tumpukan sampah di tempat pembuangan akhir",
+      "Mengubah limbah lunak menjadi produk fungsional yang berguna di rumah",
+      "Membuat ruangan rumah menjadi kotor",
+      "Menghabiskan benang jahit tanpa hasil"
+    ],
+    a: 1
+  },
+  {
+    q: "Ketika merancang kemasan untuk produk kerajinan bros dari kain perca atau pita bekas agar terlihat menarik saat dijual di pameran sekolah, hal yang perlu diperhatikan adalah...",
+    o: [
+      "Membungkusnya dengan daun pisang layu",
+      "Menggunakan plastik bening atau kotak karton rapi yang diberi label nama produk",
+      "Menumpuk semua bros di dalam ember air",
+      "Mengikatnya dengan kawat berduri"
+    ],
+    a: 1
+  },
+  {
+    q: "Rina menemukan banyak jerami padi kering di sawah setelah masa panen. Ia ingin mengolahnya menjadi sapu hias atau tempat pensil. Jerami padi tersebut termasuk kategori...",
+    o: [
+      "Limbah lunak anorganik buatan pabrik",
+      "Limbah lunak organik yang berasal dari tumbuhan pertanian",
+      "Limbah keras organik",
+      "Limbah berbahaya beracun"
+    ],
+    a: 1
+  },
+  {
+    q: "Sebuah kelompok siswa membuat kerajinan bunga dari sedotan plastik bekas. Agar kelopak bunga terlihat melengkung alami seperti bunga asli, teknik sederhana yang dapat mereka lakukan adalah...",
+    o: [
+      "Menyerut atau menggosok perlahan bagian sedotan menggunakan gunting atau penggaris",
+      "Merendam sedotan dalam air es",
+      "Membakar sedotan hingga hangus hitam",
+      "Memukul sedotan dengan palu besi"
+    ],
+    a: 0
+  },
+  {
+    q: "Sebelum mulai membuat kerajinan dari limbah lunak anorganik, siswa diminta membuat gambar sketsa rancangan terlebih dahulu. Tujuan utama tahap perencanaan ini adalah...",
+    o: [
+      "Menghabiskan waktu pelajaran",
+      "Menentukan bentuk, ukuran, dan alat bahan agar proses pembuatan terarah dan rapi",
+      "Menggantikan proses menjahit dan mengelem",
+      "Membuat bahan limbah menjadi lebih berat"
+    ],
+    a: 1
+  },
+
+  // ================= MATERI 2: MENGGAMBAR MODEL (21-40) =================
+  {
+    q: "Dina diminta guru seni budaya untuk menggambar model dengan objek buah apel, pisang, dan teko di atas meja. Langkah pertama yang harus dilakukan Dina sebelum menggoreskan pensil ke kertas adalah...",
+    o: [
+      "Langsung mewarnai seluruh kertas dengan cat hitam",
+      "Mengamati bentuk, ukuran, serta tata letak objek model secara saksama",
+      "Menggambar objek dari ingatan tanpa melihat benda di meja",
+      "Menghapus kertas gambar sampai berlubang"
+    ],
+    a: 1
+  },
+  {
+    q: "Saat menggambar sebuah gelas tinggi dan sebuah jeruk kecil di sebelahnya, Andi menggambar jeruk tersebut jauh lebih besar daripada gelas. Kesalahan prinsip menggambar model yang dilakukan Andi adalah...",
+    o: [
+      "Komposisi warna",
+"Proporsi (perbandingan ukuran antar bagian atau antar benda tidak sesuai)",
+"Teknik arsir silang",
+"Pemilihan jenis kertas"
+],
+a: 1
+},
+{
+q: "Sinta menyusun objek kendi, mangkuk, dan buah-buahan di meja sebelum digambar. Ia menempatkan benda yang berukuran besar di bagian belakang dan benda kecil di bagian depan agar semua terlihat jelas. Prinsip yang diterapkan Sinta adalah...",
+o: [
+"Komposisi",
+"Perspektif langit",
+"Abstraksi",
+"Distorsi"
+],
+a: 0
+},
+{
+q: "Perhatikan gambar buah apel di atas meja yang terkena cahaya lampu dari arah kanan. Bagian permukaan apel sebelah kiri tampak lebih gelap dan muncul bayangan di meja sebelah kiri. Unsur menggambar model yang tampak pada kejadian ini adalah...",
+o: [
+"Garis lurus",
+"Gelap terang (pencahayaan)",
+"Tekstur kasar",
+"Bidang segitiga"
+],
+a: 1
+},
+{
+q: "Budi ingin membuat sketsa awal gambar model kendi agar mudah dihapus jika garisnya masih kurang tepat. Jenis pensil yang paling cocok digunakan Budi untuk membuat sketsa tipis adalah...",
+o: [
+"Pensil berkode 6B atau 8B yang sangat hitam dan lunak",
+"Pensil berkode H atau HB yang goresannya tipis dan keras",
+"Spidol permanen warna hitam",
+"Krayon minyak"
+],
+a: 1
+},
+{
+q: "Setelah sketsa bentuk botol dan cangkir selesai dibuat, Rina ingin memberikan kesan gelap terang yang halus menggunakan pensil 2B dengan cara menggosokkan goresan arsir memakai kapas atau tisu. Teknik yang digunakan Rina disebut...",
+o: [
+"Teknik pointilis (titik-titik)",
+"Teknik dusel (gosok)",
+"Teknik plakat",
+"Teknik mozaik"
+],
+a: 1
+},
+{
+q: "Edo menggambar sebuah mangkuk keramik yang diletakkan tepat di depan matanya. Agar gambar mangkuk terlihat bulat dan bervolume (tiga dimensi), bukan gepeng seperti piring datar, hal penting yang harus digambar Edo adalah...",
+o: [
+"Garis tepi persegi empat",
+"Bentuk elips (lonjong) pada bagian bibir mangkuk serta gradasi gelap terang",
+"Warna hitam polos di seluruh bagian mangkuk",
+"Garis-garis patah seperti tangga"
+],
+a: 1
+},
+{
+q: "Mengapa objek model yang diletakkan di atas meja tidak boleh dipindah-pindahkan posisinya selama proses menggambar berlangsung?",
+o: [
+"Karena benda tersebut sangat berat",
+"Agar sudut pandang, proporsi, dan arah bayangan cahaya tidak berubah-ubah",
+"Karena meja akan menjadi rusak",
+"Agar kertas gambar tidak terbang tertiup angin"
+],
+a: 1
+},
+{
+q: "Lani menyusun tiga buah gelas dengan ukuran dan bentuk yang sama persis di sisi kiri dan sisi kanan meja secara seimbang. Susunan objek seperti ini dalam menggambar model disebut komposisi...",
+o: [
+"Komposisi asimetris",
+"Komposisi simetris",
+"Komposisi acak",
+"Komposisi abstrak"
+],
+a: 1
+},
+{
+q: "Tono menggambar model yang terdiri dari botol tinggi di sebelah kiri, lalu diimbangi dengan dua buah apel dan satu cangkir pendek di sebelah kanan sehingga tetap terlihat harmonis. Susunan ini menerapkan prinsip...",
+o: [
+"Keseimbangan (balance) asimetris",
+"Kesatuan warna",
+"Pengulangan garis",
+"Perspektif mata burung"
+],
+a: 0
+},
+{
+q: "Dalam menggambar model, sering kali digunakan garis bantu tipis berbentuk vertikal dan horizontal di tengah objek botol atau vas bunga. Fungsi utama garis bantu ini adalah...",
+o: [
+"Sebagai hiasan tambahan pada gambar",
+"Menjaga agar bentuk sisi kiri dan sisi kanan objek simetris dan tidak miring",
+"Menutupi kesalahan warna",
+"Mempertebal garis tepi gambar"
+],
+a: 1
+},
+{
+q: "Doni menggambar buah nanas dan buah jeruk. Agar kulit nanas terlihat bersisik kasar sedangkan kulit jeruk terlihat halus berbintik, Doni harus memperhatikan unsur...",
+o: [
+"Tekstur permukaan benda",
+"Ukuran kertas gambar",
+"Warna bingkai foto",
+"Harga pensil gambar"
+],
+a: 0
+},
+{
+q: "Sari menggambar model dengan cara membuat titik-titik rapat pada bagian yang gelap dan titik-titik renggang pada bagian yang terkena cahaya. Teknik menggambar model yang dilakukan Sari adalah...",
+o: [
+"Teknik arsir",
+"Teknik pointilis",
+"Teknik aquarel",
+"Teknik blok"
+],
+a: 1
+},
+{
+q: "Ketika menggambar beberapa objek sekaligus (seperti teko, cangkir, dan piring kue), benda-benda tersebut sebaiknya digambar saling berdekatan atau sedikit bersentuhan, tidak terpisah terlalu jauh di ujung-ujung kertas. Tujuannya adalah menciptakan prinsip...",
+o: [
+"Kesatuan (unity) sehingga objek tampak saling berhubungan",
+"Perpecahan antar objek",
+"Kesan kertas yang sempit",
+"Bayangan yang menghilang"
+],
+a: 0
+},
+{
+q: "Andi ingin menggambar model dengan media basah yang menghasilkan sapuan warna tipis transparan di atas kertas gambar. Alat dan bahan yang paling tepat disiapkan Andi adalah...",
+o: [
+"Pensil warna dan penghapus",
+"Cat air, kuas, air, dan palet",
+"Arang kayu dan kapur tulis",
+"Spidol papan tulis"
+],
+a: 1
+},
+{
+q: "Perhatikan urutan langkah menggambar model berikut: (1) Mewarnai/mengarsir gelap terang, (2) Membuat sketsa bentuk global, (3) Mengamati objek model, (4) Penyelesaian akhir (finishing). Urutan langkah yang paling benar adalah...",
+o: [
+"(1) - (2) - (3) - (4)",
+"(3) - (2) - (1) - (4)",
+"(4) - (3) - (2) - (1)",
+"(2) - (4) - (1) - (3)"
+],
+a: 1
+},
+{
+q: "Seorang siswa menggambar benda berbentuk kubus dan kotak tisu di atas meja. Benda-benda beraturan seperti kotak tisu, buku, dan kardus dalam menggambar model termasuk kelompok bentuk dasar...",
+o: [
+"Bentuk silindris",
+"Bentuk kubistis",
+"Bentuk bebas",
+"Bentuk bola"
+],
+a: 1
+},
+{
+q: "Sedangkan objek seperti botol minuman, gelas, ember, dan kaleng susu dalam menggambar model dikelompokkan ke dalam bentuk dasar...",
+o: [
+"Bentuk kubistis",
+"Bentuk silindris",
+"Bentuk piramida",
+"Bentuk kerucut"
+],
+a: 1
+},
+{
+q: "Mengapa saat menggambar model menggunakan pensil, kita disarankan tidak menekan pensil terlalu keras di awal pembuatan sketsa?",
+o: [
+"Karena pensil bisa patah dan meninggalkan bekas goresan dalam yang sulit dihapus saat salah",
+"Karena kertas akan berubah warna menjadi biru",
+"Karena garis tipis tidak terlihat oleh mata",
+"Karena penghapus tidak bisa digunakan pada kertas gambar"
+],
+a: 0
+},
+{
+q: "Jika cahaya matahari datang dari arah jendela di sebelah kiri meja model, maka letak bayangan benda yang jatuh di permukaan meja berada di sebelah...",
+o: [
+"Kiri benda",
+"Kanan benda",
+"Atas benda",
+"Bawah kolong meja"
+],
+a: 1
+},
+// ================= MATERI: BUDIDAYA IKAN HIAS (SESUAI LKPD & MATERI) =================
+  {
+    q: "Budi ingin memelihara ikan hias yang memiliki sirip melebar warna-warni dan tetap sehat hidup di dalam wadah soliter atau toples berair tenang tanpa arus deras. Jenis ikan hias yang paling sesuai dengan karakteristik tersebut adalah...",
+    o: [
+      "Ikan arwana raksasa",
+      "Ikan cupang",
+      "Ikan tuna laut",
+      "Ikan badut air asin"
+    ],
+    a: 1
+  },
+  {
+    q: "Andi mengamati ikan hias di akuarium sekolah yang tubuhnya bulat gemuk, bersisik mengilap, serta memiliki ekor ganda yang indah saat berenang. Berdasarkan ciri fisiknya, ikan tersebut adalah...",
+    o: [
+      "Ikan mas koki",
+      "Ikan channa predator",
+      "Ikan lele dumbo",
+      "Ikan capungan banggai"
+    ],
+    a: 0
+  },
+  {
+    q: "Sinta menyatukan seekor ikan cupang jantan dewasa dan ikan channa ke dalam satu akuarium kecil bersama ikan guppy yang ekornya indah. Keesokan harinya, ikan guppy mati dan sirip ikan cupang robek parah. Kesalahan utama yang dilakukan Sinta adalah...",
+    o: [
+      "Memberi pakan alami berupa kutu air",
+      "Menyatukan ikan bersifat teritorial dan predator agresif bersama ikan hias kecil di wadah sempit",
+      "Menggunakan air bersih yang sudah diendapkan",
+      "Memasang lampu penerangan di atas akuarium"
+    ],
+    a: 1
+  },
+  {
+    q: "Saat merancang sistem filtrasi akuarium, kelompok Rani ingin menyaring kotoran ikan dan sisa pelet yang berukuran kasar agar air tidak cepat keruh. Bahan filter yang paling tepat diletakkan di lapisan pertama untuk fungsi penyaringan mekanis adalah...",
+    o: [
+      "Bio ring atau batu apung",
+      "Kapas atau busa putih",
+      "Batu zeolit",
+      "Karbon aktif"
+    ],
+    a: 1
+  },
+  {
+    q: "Air di akuarium kelas mulai mengeluarkan bau amis menyengat dan dikhawatirkan mengandung zat kimia beracun. Untuk menyerap racun dan menghilangkan bau tersebut secara kimiawi, bahan filter yang harus ditambahkan adalah...",
+    o: [
+      "Kapas busa putih saja",
+      "Batu zeolit atau karbon aktif",
+      "Pasir pantai kasar",
+      "Daun pisang kering"
+    ],
+    a: 1
+  },
+  {
+    q: "Dalam susunan kotak filter akuarium terdapat komponen bio ring dan batu apung berpori. Fungsi utama kedua bahan tersebut dalam menjaga kesehatan ekosistem air adalah...",
+    o: [
+      "Menyaring daun tanaman yang rontok",
+      "Sebagai tempat tumbuh bakteri baik pengurai racun amonia (filtrasi biologis)",
+      "Menghangatkan suhu air saat malam hari",
+      "Menghasilkan gelembung udara tanpa listrik"
+    ],
+    a: 1
+  },
+  {
+    q: "Sebelum menata batu hias, pasir substrat, dan dekorasi ke dalam akuarium baru, langkah wajib yang harus dilakukan siswa agar tidak membawa bibit penyakit atau kotoran ke dalam air adalah...",
+    o: [
+      "Mencuci bersih wadah, substrat, dan dekorasi menggunakan air bersih tanpa sabun kimia berbahaya",
+      "Merendam batu dan pasir dengan cairan pemutih pakaian pekat",
+      "Langsung memasukkan pasir kotor dari jalanan ke akuarium",
+      "Mengecat seluruh batu dengan cat minyak warna-warni"
+    ],
+    a: 0
+  },
+  {
+    q: "Rina baru mengisi akuariumnya dengan air keran PDAM. Ia menahan diri untuk tidak langsung memasukkan ikan dan memilih mendiamkan air tersebut selama minimal 24 jam. Tujuan tindakan Rina adalah...",
+    o: [
+      "Menunggu air berubah warna menjadi hijau berlumut",
+      "Mengendapkan kotoran, menetralkan kandungan klorin/kaporit, dan menstabilkan suhu air",
+      "Membuat air menjadi sangat dingin seperti es",
+      "Menghemat penggunaan listrik di rumah"
+    ],
+    a: 1
+  },
+  {
+    q: "Tono membawa pulang ikan hias baru di dalam kantong plastik dari toko. Sebelum membuka plastik dan melepas ikan ke akuarium, ia mengapungkan kantong plastik tertutup itu di permukaan air akuarium selama 15 menit. Proses ini disebut...",
+    o: [
+      "Pemijahan",
+      "Aklimatisasi suhu",
+      "Penyifonan",
+      "Karantina penyakit"
+    ],
+    a: 1
+  },
+  {
+    q: "Mengapa proses mengapungkan kantong plastik berisi ikan baru selama 15 menit (aklimatisasi) sangat penting dilakukan sebelum ikan dilepas ke wadah baru?",
+    o: [
+      "Agar ikan sempat tidur sebelum berenang di tempat baru",
+      "Agar suhu air di dalam kantong menyesuaikan suhu air akuarium secara perlahan sehingga ikan tidak syok dan stres",
+      "Agar oksigen di dalam kantong plastik habis seluruhnya",
+      "Agar plastik menjadi lunak dan mudah robek"
+    ],
+    a: 1
+  },
+  {
+    q: "Pada logbook perawatan mingguan, kelompok piket dijadwalkan melakukan penyifonan air setiap hari Jumat sebanyak 20–30%. Tujuan utama kegiatan penyifonan secara berkala adalah...",
+    o: [
+      "Menguras habis 100% air agar ikan kaget",
+      "Menyedot kotoran ikan dan sisa pakan di dasar wadah serta menjaga kualitas air tetap sehat",
+      "Menghitung jumlah batu hias di dasar akuarium",
+      "Membuang semua bakteri baik yang ada di filter"
+    ],
+    a: 1
+  },
+  {
+    q: "Lani memelihara ikan hias jenis ikan badut (nemo) dan blue tang di rumahnya. Berbeda dengan ikan koi atau mas koki, kedua ikan peliharaan Lani membutuhkan perawatan khusus berupa...",
+    o: [
+      "Air tawar dari sumur biasa tanpa pengaturan apa pun",
+      "Pengelolaan kadar garam khusus karena berasal dari habitat air laut",
+      "Wadah kecil tanpa aerator dan tanpa filter",
+      "Air yang dicampur gula pasir"
+    ],
+    a: 1
+  },
+  {
+    q: "Pak Rudi ingin membudidayakan ikan hias dari tahap awal hingga panen. Setelah menyiapkan wadah dan air endapan, langkah berikutnya yang harus dilakukan Pak Rudi sebelum proses pemijahan adalah...",
+    o: [
+      "Langsung mengemas ikan ke dalam plastik oksigen untuk dijual",
+      "Memilih indukan jantan dan betina yang sehat, bebas cacat, berwarna cerah, dan siap kawin",
+      "Memberi pakan larva berupa kutu air",
+      "Mematikan seluruh pompa aerator selama seminggu"
+    ],
+    a: 1
+  },
+  {
+    q: "Saat menyatukan indukan ikan hias jantan dan betina di wadah pemijahan, pembudidaya sering menambahkan tanaman air seperti eceng gondok. Fungsi tanaman air tersebut dalam proses pemijahan adalah...",
+    o: [
+      "Sebagai makanan utama indukan jantan",
+      "Sebagai substrat tempat menempelnya telur-telur ikan",
+      "Untuk menghalangi indukan betina bertelur",
+      "Untuk menyerap seluruh air di dalam wadah"
+    ],
+    a: 1
+  },
+  {
+    q: "Setelah proses pemijahan selesai dan telur-telur ikan sudah menempel pada tanaman air, tindakan cepat yang harus dilakukan pembudidaya terhadap indukan ikan adalah...",
+    o: [
+      "Membiarkan indukan tetap di wadah tersebut sampai telur menetas",
+      "Memisahkan indukan ke wadah lain agar telur tidak dimakan oleh induknya sendiri",
+      "Memberi indukan pakan dalam jumlah sangat banyak",
+      "Mengganti seluruh air wadah dengan air keran baru"
+    ],
+    a: 1
+  },
+  {
+    q: "Telur-telur ikan hias yang dirawat Budi baru saja menetas menjadi larva berukuran sangat kecil. Jenis pakan mikro yang paling tepat diberikan untuk mendukung pertumbuhan larva tersebut adalah...",
+    o: [
+      "Pelet apung berukuran besar",
+      "Pakan alami mikro seperti kutu air (Daphnia/Moina) atau Artemia",
+      "Potongan daging ikan segar",
+      "Biji jagung kering"
+    ],
+    a: 1
+  },
+  {
+    q: "Dalam perawatan harian sesuai logbook kelompok, pemberian pakan ikan hias dijadwalkan dua kali sehari (pagi dan sore) secukupnya. Jika siswa memberi makan terlalu berlebihan hingga banyak tersisa di dasar akuarium, akibatnya adalah...",
+    o: [
+      "Air akuarium menjadi semakin jernih dan wangi",
+      "Sisa pakan membusuk menjadi racun yang membuat air keruh dan ikan mudah sakit",
+      "Ikan langsung siap dipanen dalam satu hari",
+      "Filter air tidak perlu dibersihkan lagi"
+    ],
+    a: 1
+  },
+  {
+    q: "Seorang pembudidaya ikan koi memasang alat termometer dan pemanas air (heater) pada bak pemeliharaannya. Fungsi kedua peralatan pendukung tersebut adalah...",
+    o: [
+      "Menyaring kotoran kasar dan lumut di kaca",
+      "Memantau dan menjaga kestabilan suhu air agar ikan tidak stres akibat perubahan cuaca",
+      "Menangkap ikan saat akan dipanen",
+      "Menghasilkan cahaya warna-warni di malam hari"
+    ],
+    a: 1
+  },
+  {
+    q: "Saat memanen ikan hias untuk dikirim ke pembeli di luar kota, teknik pengemasan yang paling aman agar ikan tetap hidup dan segar sampai tujuan adalah...",
+    o: [
+      "Memasukkan ikan ke dalam kardus kering tanpa air",
+      "Mengemas ikan ke dalam kantong plastik berisi air bersih dan oksigen murni lalu diikat rapat",
+      "Memasukkan ikan ke dalam botol tertutup rapat tanpa udara",
+      "Membungkus ikan dengan daun pisang basah"
+    ],
+    a: 1
+  },
+  {
+    q: "Selain menjadi hobi untuk dinikmati keindahan warna dan gerakannya di ruang tamu, kegiatan budidaya ikan hias yang dipelajari di sekolah juga memiliki nilai manfaat besar dalam bidang...",
+    o: [
+      "Peluang wirausaha mandiri yang memiliki potensi ekonomi tinggi",
+      "Pengganti bahan pokok makanan sehari-hari",
+      "Pembuatan bahan bangunan rumah",
+      "Pengolahan limbah logam berat"
+    ],
+    a: 0
+  }
+];
+
+
+let index=0;
+let jawaban=[];
+let waktu=120*60;
+let timer;
+let jumlahPelanggaran = 0; // Variabel baru untuk menghitung pindah tab
+
+function mulaiUjian(){
+if(document.getElementById("nama").value==""){alert("Nama wajib diisi!");return;}
+document.getElementById("welcome").classList.add("hidden");
+document.getElementById("exam").classList.remove("hidden");
+buatNomor();
+tampilSoal();
+mulaiTimer();
+}
+
+function buatNomor(){
+let html="";
+soal.forEach((s,i)=>{
+html+=`<button onclick="lompat(${i})" id="btn${i}">${i+1}</button>`;
+});
+document.getElementById("nomorSoal").innerHTML=html;
+}
+
+function tampilSoal(){
+document.querySelectorAll(".sidebar button")
+.forEach(btn=>{
+btn.style.background="#e0e0e0";
+});
+
+document.getElementById("btn"+index)
+.style.background="orange";
+document.getElementById("soalText").innerText=soal[index].q;
+let html="";
+soal[index].o.forEach((opsi,i)=>{
+html+=`<div class="option">
+<input type="radio" name="jawab" value="${i}"
+${jawaban[index]==i?"checked":""}
+onchange="simpan(${i})"> ${opsi}
+</div>`;
+});
+document.getElementById("opsi").innerHTML=html;
+}
+
+function simpan(val){
+jawaban[index]=val;
+document.getElementById("btn"+index).classList.add("answered");
+}
+
+function next(){if(index<soal.length-1){index++;tampilSoal();}}
+function prev(){if(index>0){index--;tampilSoal();}}
+function lompat(i){index=i;tampilSoal();}
+
+function mulaiTimer(){
+
+timer=setInterval(()=>{
+
+waktu--;
+
+let m = Math.floor(waktu / 60);
+let d = waktu % 60;
+
+document.getElementById("time").innerText =
+m + ":" + (d < 10 ? "0" + d : d);
+
+if(waktu <= 0){
+
+clearInterval(timer);
+
+alert("Waktu ujian habis!");
+
+selesai();
+
+}
+
+},1000);
+
+}
+function selesai(){
+    clearInterval(timer);
+
+    // HITUNG JAWABAN BENAR
+    let skorBenar = 0;
+    soal.forEach((s, i) => {
+        if(jawaban[i] == s.a){
+            skorBenar++;
+        }
+    });
+
+    // SKOR 0-100
+    let skorAwal = Math.round((skorBenar / soal.length) * 100);
+
+    // HITUNG PENGURANGAN & NILAI AKHIR
+    let pengurangan = jumlahPelanggaran * 1;
+    let skorAkhir = skorAwal - pengurangan;
+
+    if(skorAkhir < 0){
+        skorAkhir = 0;
+    }
+
+    // DATA PESERTA
+    let namaPeserta = document.getElementById("nama").value;
+    let kelasPeserta = document.getElementById("kelas").value;
+    let nomerTes = document.getElementById("nomertes").value;
+
+    // TAMPILKAN HASIL DI LAYAR
+    document.getElementById("exam").classList.add("hidden");
+    document.getElementById("hasil").classList.remove("hidden");
+
+    let pesanHasil = `
+    Nomor Tes : ${nomerTes}<br>
+    Nama : ${namaPeserta}<br>
+    Kelas : ${kelasPeserta}<br><br>
+    Benar : ${skorBenar} dari ${soal.length}<br>
+    Nilai Awal : ${skorAwal}<br>
+    Pelanggaran : ${jumlahPelanggaran}x (-${pengurangan})<br><br>
+    Nilai Akhir : <b>${skorAkhir}</b>
+    `;
+
+    document.getElementById("nilai").innerHTML = pesanHasil;
+
+    // KIRIM LENGKAP KE GOOGLE SHEETS
+    kirimKeGoogleSheets(
+        nomerTes,
+        namaPeserta,
+        kelasPeserta,
+        skorAwal,
+        pengurangan,
+        skorAkhir
+    );
+}
+
+function kirimKeGoogleSheets(nomertes, nama, kelas, nilaiAwal, pengurangan, nilaiAkhir) {
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxnGI1qerrgwuxtVL2e8Mh-qxEdBIKBfzhgonQW0Zbvpa0HWokSzUp-i59U_Fp0EcVD/exec';
+    
+    const data = new URLSearchParams();
+    data.append('nomertes', nomertes);
+    data.append('nama', nama);
+    data.append('kelas', kelas);
+    data.append('nilai_awal', nilaiAwal);
+    data.append('pengurangan', pengurangan);
+    data.append('nilai_akhir', nilaiAkhir);
+
+    fetch(scriptURL, { 
+        method: 'POST', 
+        body: data,
+        mode: 'no-cors'
+    })
+    .then(() => {
+        console.log("Data terkirim ke Spreadsheet!");
+    })
+    .catch(error => {
+        console.error('Gagal mengirim!', error);
+        alert("Koneksi bermasalah, skor mungkin tidak tersimpan.");
+    });
+}
+
+function keluar(){
+document.body.innerHTML="<h2 style='text-align:center;margin-top:100px;'>Anda telah keluar dari ujian.</h2>";
+}
+
+// Deteksi jika user pindah tab atau minimize browser
+document.addEventListener("visibilitychange", function() {
+    if (document.hidden) {
+        // Ini dieksekusi saat user meninggalkan tab
+        jumlahPelanggaran++;
+        alert("WARNING: Anda dilarang membuka tab lain! Nilai Anda dikurangi 1. Pelanggaran: " + jumlahPelanggaran);
+    }
+});
+
+</script>
+</body>
+</html>
